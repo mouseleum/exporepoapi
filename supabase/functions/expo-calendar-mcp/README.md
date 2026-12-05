@@ -18,7 +18,7 @@ note *"Dates come from scraped sources. Check the official site before booking."
 | `get_show` | `id`, or `series_key` + `edition_year` | full row + the series' other editions |
 | `find_overlaps` | `show_id`, or `date_from` + `date_to`; optional `countries`, `industries` | overlapping shows grouped by ISO week (max 100) |
 | `list_facets` | none | countries, cities, industries, years, date_status with counts; date range |
-| `shows_added_since` | `since` (date), `limit`, `offset` | shows first seen after that date |
+| `shows_added_since` | `since` (date), `limit`, `offset` | shows first seen on or after that date (UTC) |
 
 Inputs are validated with zod. Unknown fields and a `limit` above 50 are rejected.
 

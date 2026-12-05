@@ -76,7 +76,7 @@ const overlapsInput = z.strictObject({
     { message: 'date_from must be on or before date_to' });
 
 const sinceInput = z.strictObject({
-  since: isoDate.describe('Return shows first seen after this date'),
+  since: isoDate.describe('Return shows first seen on or after this date (UTC)'),
   limit: z.number().int().min(1).max(MAX_ROWS).default(MAX_ROWS),
   offset: z.number().int().min(0).max(10_000).default(0),
 });
@@ -220,13 +220,13 @@ function buildServer() {
 
   server.registerTool('shows_added_since', {
     title: 'Shows added since a date',
-    description: 'Shows first seen in the calendar after the given date — "what is new since the last scrape". Newest first, up to 50 per call.',
+    description: 'Shows first seen in the calendar on or after the given date (inclusive, UTC) — "what is new since the last scrape". Newest first, up to 50 per call.',
     inputSchema: sinceInput,
     annotations: readOnly,
   }, tool('shows_added_since', sinceInput, async (a) => {
     const { data, count, error } = await db.from('calendar_shows')
       .select(`${LIST_COLUMNS}, first_seen_at`, { count: 'exact' })
-      .gt('first_seen_at', `${a.since}T23:59:59.999Z`)
+      .gte('first_seen_at', `${a.since}T00:00:00Z`)
       .order('first_seen_at', { ascending: false }).order('start_date')
       .range(a.offset, a.offset + a.limit - 1);
     if (error) throw new Error(error.message);
